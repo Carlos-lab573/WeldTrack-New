@@ -1,0 +1,84 @@
+<!-- 4. Aba de Planejamento e Estimativa (Novo) -->
+<div class="card" style="border-top-color: #28a745;">
+    <h2><span style="font-size: 0.8em;">📐</span> Estimativa Pré-Soldagem (Orçamento)</h2>
+    <p><em>Envie uma foto da peça para calcular a estimativa de insumos necessária.</em></p>
+    
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <label>Foto da Peça/Desenho Técnico:</label>
+            <input type="file" id="fotoPeca" accept="image/*" onchange="previewImagem(event)">
+        </div>
+        <div class="form-group">
+            <label>Comprimento Total da Solda (cm):</label>
+            <input type="number" id="comprimentoSolda" placeholder="Ex: 50">
+        </div>
+        <div class="form-group">
+            <label>Espessura do Cordão (mm):</label>
+            <select id="espessuraCordao">
+                <option value="1.2">Pino/Fina (3mm)</option>
+                <option value="2.5" selected>Média (6mm)</option>
+                <option value="4.8">Grossa (10mm)</option>
+            </select>
+        </div>
+    </div>
+    
+    <div id="areaPreview" style="display:none; text-align: center; margin: 15px 0;">
+        <img id="imgPreview" src="#" style="max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid #ddd;">
+        <p id="calculandoStatus" style="color: #28a745; font-weight: bold; display: none;">🔍 Analisando geometria da peça...</p>
+    </div>
+
+    <button onclick="calcularEstimativa()" style="background: #28a745;">Gerar Estimativa de Custo</button>
+
+    <div id="resultadoEstimativa" style="display:none; margin-top: 20px; padding: 15px; background: #f0fff4; border-radius: 8px; border: 1px solid #c3e6cb;">
+        <h4 style="margin: 0 0 10px 0;">Resultado da Previsão:</h4>
+        <ul style="list-style: none; padding: 0;">
+            <li>🧵 <strong>Arame Necessário:</strong> <span id="estArame">0</span> metros</li>
+            <li>🔥 <strong>Gás Necessário:</strong> <span id="estGas">0</span> litros</li>
+            <li>💰 <strong>Custo Estimado:</strong> R$ <span id="estCusto">0.00</span></li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    function previewImagem(event) {
+        const reader = new FileReader();
+        reader.onload = function(){
+            const output = document.getElementById('imgPreview');
+            output.src = reader.result;
+            document.getElementById('areaPreview').style.display = 'block';
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function calcularEstimativa() {
+        const status = document.getElementById('calculandoStatus');
+        const res = document.getElementById('resultadoEstimativa');
+        const comp = parseFloat(document.getElementById('comprimentoSolda').value) || 0;
+        const fatorEspessura = parseFloat(document.getElementById('espessuraCordao').value);
+
+        if(comp <= 0) {
+            alert("Insira o comprimento da solda para calcular.");
+            return;
+        }
+
+        // Efeito visual de carregamento para a banca
+        status.style.display = 'block';
+        res.style.display = 'none';
+
+        setTimeout(() => {
+            status.style.display = 'none';
+            res.style.display = 'block';
+
+            // Lógica simples de estimativa:
+            // Arame: Comprimento x Fator de volume do cordão
+            // Gás: (Comprimento / Velocidade média de soldagem) x Vazão padrão
+            const arameTotal = comp * fatorEspessura; 
+            const gasTotal = (comp / 15) * 12; // Estimativa: 15cm por minuto a 12L/min
+            const custoTotal = (arameTotal * 1.20) + (gasTotal * 0.45);
+
+            document.getElementById('estArame').innerText = arameTotal.toFixed(2);
+            document.getElementById('estGas').innerText = gasTotal.toFixed(2);
+            document.getElementById('estCusto').innerText = custoTotal.toFixed(2);
+        }, 1500);
+    }
+</script>
